@@ -1,0 +1,198 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+ <meta charset="UTF-8">
+ <meta name="viewport" content="width=device-width, initial-scale=1.0">
+ <title>Macao Sense | Personal Itineraries · Experience Feedback · Local Dining </title>
+ <link rel="stylesheet" href="src/base.css">
+ <script src="vendor/leaflet.js"></script>
+ <script src="vendor/chart.js"></script>
+ 
+ <link rel="stylesheet" href="src/styles.css">
+ <link rel="stylesheet" href="src/preferences.css">
+<link rel="stylesheet" href="src/generation.css">
+<link rel="stylesheet" href="src/family.css">
+<link rel="stylesheet" href="src/walking.css">
+<link rel="stylesheet" href="src/redemption.css">
+<link rel="stylesheet" href="src/english.css">
+</head>
+<body>
+
+ <div class="header">
+ <h1>Macao Sense | Personal Itineraries · Experience Feedback · Local Dining </h1>
+ <div class="live-status"><div class="pulse"></div> Interactive Prototype · Simulated Location & Demo Data </div>
+ </div>
+
+ <div class="layout-grid">
+ <div class="phone-container">
+ <div class="phone-title"><span>📱 Macao Sense · Traveller App </span></div>
+ <div class="iphone-frame"><div class="phone-devicebar"><span>Macao Sense</span><button class="text-btn" id="reset-demo" onclick="resetDemo()"> Reset Demo </button></div><div id="phoneTravelStatus" class="travel-status" hidden></div>
+ 
+ <div class="app-splash" id="appSplash"><div class="welcome-eyebrow">YOUR MACAO, YOUR PACE</div><img id="brandLogo" class="brand-logo" src="assets/logo-transparent.png" alt="Macao Sense Brand Logo "><h2 class="welcome-title"> How will you explore Macao today? </h2><p class="welcome-copy"> Plan a Macao day around your group, interests and pace. </p><select hidden aria-hidden="true" tabindex="-1" aria-label=" Travel Group & Interests " class="select-box" id="traveler-type" onchange="changeTravelerType()">
+ <option value="family">👨‍👩‍👧‍👦 With Kids </option>
+ <option value="elderly">👴👵 With Seniors </option>
+ <option value="photo">📷 Photography </option>
+ </select><button class="btn btn-step1" id="btn-step1" onclick="openPreferences()"> Choose My Travel Preferences →</button><div class="welcome-foot"> Plan Your Day · Share Feedback · Explore Neighbourhoods </div></div>
+ <section id="preferencesPage" hidden role="dialog" aria-modal="true" aria-labelledby="preferencesTitle"></section>
+ <section id="generationPage" hidden role="dialog" aria-modal="true" aria-labelledby="generation-title"></section>
+<div id="map"></div>
+<section id="walkingProgress" class="walk-card" hidden aria-label=" Simulated Walking Progress "></section>
+<section id="walkingInvite" hidden role="dialog" aria-modal="true" aria-labelledby="walk-invite-title"><div class="walk-invite-box"><button class="walk-invite-close" onclick="closeWalkingInvite()" aria-label=" Close Walking Challenge Invitation ">×</button><h2 id="walk-invite-title">👣 Join the Walking Challenge </h2><p> Join this trip's simulated walking activity. Reach 6,000 steps to earn one prize draw entry. Go at your own pace and rest whenever needed. </p><p class="walk-note"> Simulated Step Count · Demo data only; no real device step count is accessed. Participation is separate from location consent. </p><button id="walk-join" class="gift-primary" onclick="chooseWalking(true)">👣 Join the Challenge </button><button class="text-btn" onclick="chooseWalking(false)"> Not Now </button></div></section>
+<section id="giftModal" hidden role="dialog" aria-modal="true" aria-label=" Winning Voucher "><div class="gift-panel"><button id="gift-close" onclick="closeGift()" aria-label=" Close Winning Voucher ">×</button><div id="giftContent"></div></div></section>
+
+ <div class="itinerary-sheet" id="itinerarySheet">
+ <div class="itinerary-content">
+ <div class="iti-title"><span aria-hidden="true">✦</span> <span id="ui-iti-title">Macao Sense Your Itinerary </span></div>
+ <div class="iti-sub" id="ui-iti-desc"> Loading ...</div>
+ <div id="family-preferences-summary" class="family-summary" hidden></div>
+ <ul class="timeline" id="ui-timeline"></ul>
+ <div style="text-align: center; color: var(--ctrip-blue); font-size: 12px; font-weight: bold; margin-top: 10px;">
+ <div id="restaurantChoices"></div><button class="btn btn-step2" id="phone-start" onclick="step2_StartCruise()" disabled style="width:100%;margin-top:12px"> Start My Trip →</button>
+ </div>
+ </div>
+ </div>
+
+ <div class="privacy-overlay" id="privacyModal">
+ <div class="privacy-box">
+ <div class="privacy-icon"><span aria-hidden="true">⌖</span></div>
+ <div class="privacy-title"> Location Demo </div>
+ <div class="privacy-desc"> Location-based prompts invite feedback after each stop, as you move to the next. <br><small> This prototype simulates movement and does not access your device location. </small></div>
+ <div class="privacy-actions"><button class="privacy-btn privacy-allow" onclick="handlePermission(true)"> Enable Demo Prompts </button><button class="privacy-btn" onclick="handlePermission(false)"> Use Manual Demo Mode </button></div>
+ </div>
+ </div>
+ 
+ <div class="phone-modal-overlay" id="phoneModal">
+ <div class="phone-modal-content">
+ <div class="p-modal-header">
+ <div class="p-modal-icon" id="pm-icon">🏛️</div>
+ <div class="p-modal-title" id="pm-title"> How Was Your Visit? </div>
+ </div>
+ <div class="p-modal-body">
+ <div class="trigger-tag"><span aria-hidden="true">⌖</span> Visit Complete · Heading to the Next Stop </div>
+ <div class="q-text" id="pm-question"></div>
+ <div id="pm-options"></div><button class="text-btn" onclick="submitAns('skipped','⏭','本次跳过')"> Skip for Now </button>
+ </div>
+ </div>
+ </div>
+ <div class="overlay-success" id="phoneOverlay"></div>
+ <section id="rewardPage" class="phone-page" aria-label=" Rewards Center " hidden></section>
+ <section id="communityPage" class="phone-page" aria-label=" Local Dining " hidden></section>
+ <div class="individual-modal-overlay" id="individualSummaryModal">
+ <div class="individual-modal-container">
+ <div class="i-header">
+ <h2><span aria-hidden="true" style="color:var(--success)">✓</span> This Trip · Trip Report </h2>
+ <button class="btn" style="background:transparent; color:#999; padding:0;" onclick="closeIndividualSummary()"><span aria-hidden="true">✕</span></button>
+ </div>
+ <div class="i-body">
+ <div style="margin-bottom: 15px; font-weight: bold; color: var(--ctrip-dark);"> Travel group: <span id="ind-type" style="color:var(--ctrip-blue);"></span></div>
+ <div class="i-receipt" id="ind-receipt-list">
+ </div>
+ <div class="i-footer-note">
+ <span aria-hidden="true">ⓘ</span> 
+ <span><b> Note: </b> Your feedback and earned entries are saved. Visit the Rewards Center to draw. Dining and verification are simulated. </span>
+ </div>
+ <div style="text-align: center; margin-top: 20px;">
+ <button class="btn btn-step2" style="width: 200px; margin: 0 auto;" onclick="closeIndividualSummary()">🎁 Go to Rewards Center </button>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <div class="individual-modal-overlay" id="merchantModal" role="dialog" aria-label=" Restaurant Experience Details " aria-modal="true"><div class="individual-modal-container"><div class="i-header"><h2> Local Dining · Experience Details </h2><button class="text-btn" onclick="closeMerchant()" aria-label=" Close Restaurant Details ">✕</button></div><div class="i-body" id="merchantDetail"></div></div></div>
+ <div class="phone-toast" id="phoneToast" role="status" hidden></div>
+ <nav class="phone-nav" aria-label=" Traveller Navigation ">
+ <button onclick="showPhonePage('itinerary')" id="nav-itinerary" class="active">⌁<span> My Itinerary </span></button>
+ <button onclick="showPhonePage('community')" id="nav-community">⌂<span> Local Dining </span></button>
+ <button onclick="showPhonePage('reward')" id="nav-reward">♧<span> Rewards Center </span></button>
+ </nav>
+
+ </div>
+ </div>
+
+ <div class="dashboard">
+ <div class="card monitor-card"><div class="card-title">◉ Demo Monitor · Live Updates <span class="demo-pill"> Monitor </span></div><div id="backend-status" aria-live="polite"></div><p class="demo-note"> Travellers use the phone on the left. This panel mirrors trip progress, feedback and reward processing. </p></div>
+ <div class="card" style="padding:15px;">
+ <div class="card-title"><span aria-hidden="true">›_</span> Live Activity Log (Stream)</div>
+ <div class="console-box" id="console-log" style="height:190px;">
+ <div class="log-entry"><span class="log-time">[System]</span> Demo Ready . Choose your travel group and create an itinerary. ...</div>
+ </div>
+ </div>
+ <div class="card review-card">
+ <div class="card-title">✓ Dining Verification & Prize Draw Entries <span class="demo-pill"> Monitor </span></div>
+ <div id="reviewPanel" aria-live="polite"></div>
+ </div>
+ <div class="card reward-ledger">
+ <div class="card-title">♧ Reward History </div>
+ <div id="rewardLedger"></div>
+ </div>
+ <div class="kpi-row">
+ <div class="kpi-box" id="kpi-box-total">
+ <div class="kpi-label"> Experience Responses Saved </div>
+ <div class="kpi-val" id="kpi-total">0</div>
+ </div>
+ <div class="kpi-box">
+ <div class="kpi-label"> Prize Draw Entries Issued </div>
+ <div class="kpi-val" id="kpi-tickets" style="color: var(--success);">0</div>
+ </div>
+ <div class="kpi-box" id="kpi-box-rate">
+ <div class="kpi-label"> Difficulties in This Trip's Feedback </div>
+ <div class="kpi-val" id="kpi-rate" style="color: var(--ctrip-blue);">0%</div>
+ </div>
+ </div>
+
+<details class="card backend-tools"><summary> Analysis Tools (Demo) </summary><button class="btn small secondary" id="btn-step4" disabled onclick="step4_NukeTest()" style="margin-top:12px"> Simulate Group Feedback & View Updates </button></details> </div>
+ </div>
+
+ <div class="global-modal-overlay" id="globalAnalysisModal">
+ <div class="global-modal-container">
+ <div class="g-header" id="g-header">
+ <h2><span aria-hidden="true">↗</span> Macao Sense： Group Feedback & Future Recommendations </h2>
+ <button class="g-close" onclick="closeAnalysis()"><span aria-hidden="true">✕</span></button>
+ </div>
+ <div class="g-body">
+ <div class="g-kpi-row">
+ <div class="g-kpi-card">
+ <div style="color: #777; font-size: 14px; font-weight:bold;"> New Demo Responses ( 3 stops) </div>
+ <div class="g-kpi-val" id="g-kpi-session" style="color: var(--ctrip-blue);">0</div>
+ </div>
+ <div class="g-kpi-card">
+ <div style="color: #777; font-size: 14px; font-weight:bold;"> Difficulties Reported at the Attraction </div>
+ <div class="g-kpi-val" id="g-kpi-rate" style="color: var(--danger);">0%</div>
+ </div>
+ <div class="g-kpi-card">
+ <div style="color: #777; font-size: 14px; font-weight:bold;"> Data Type </div>
+ <div class="g-kpi-val" style="color: var(--success);"> Demo Samples </div>
+ </div>
+ </div>
+ 
+ <div class="g-content-grid">
+ <div class="g-chart-box">
+ <h3 style="font-size: 16px; margin-bottom: 15px; color:#111; text-align: center;" id="bar-title"> Reported Difficulties by Stop </h3>
+ <div class="chart-wrapper"><canvas id="barChart"></canvas></div>
+ </div>
+ 
+ <div class="g-chart-box">
+ <h3 style="font-size: 16px; margin-bottom: 15px; color:#111; text-align: center;" id="radar-title"> Travel Group Priorities </h3>
+ <div class="chart-wrapper"><canvas id="radarChart"></canvas></div>
+ </div>
+
+ <div class="g-ai-box" id="g-ai-box">
+ <div style="font-size: 18px; font-weight: bold; margin-bottom: 20px;"><span aria-hidden="true">↗</span> Future Recommendation Example </div>
+ <div id="g-ai-content"></div>
+ </div>
+ </div>
+ </div>
+ </div>
+ </div>
+
+ <script src="data/map-tiles.js"></script>
+<script src="src/app.js"></script>
+<script src="src/preferences.js"></script>
+<script src="src/generation.js"></script>
+<script src="src/family.js"></script>
+<script src="src/walking.js"></script>
+<script src="src/redemption.js"></script>
+<script src="data/en.js"></script>
+<script src="src/english.js"></script>
+</body>
+</html>
